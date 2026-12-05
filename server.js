@@ -120,6 +120,49 @@ app.delete("/api/gallery/:id", requireAdmin, async (req, res) => {
   }
 });
 
+
+app.post("/api/search", async (req, res) => {
+  const query = String(req.body.query || "").trim().slice(0, 300);
+  if (query.length < 2) return res.status(400).json({ error: "Kam se kam 2 akshar likhein." });
+  if (!process.env.LANGSEARCH_API_KEY) {
+    return res.status(503).json({ error: "Website admin ne abhi LANGSEARCH_API_KEY set nahi ki hai." });
+  }
+  try {
+    const response = await fetch("https://api.langsearch.com/v1/web-search", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + process.env.LANGSEARCH_API_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        query,
+        count: 8,
+        contents: { text: { max_characters: 1800 } }
+      }),
+      signal: AbortSignal.timeout(25000)
+    });
+    if (!response.ok) {
+      console.error("LangSearch HTTP error:", response.status);
+      return res.status(502).json({ error: "Internet search abhi uplabdh nahi hai. Thodi der baad koshish karein." });
+    }
+    const payload = await response.json();
+    if (String(payload.code) !== "200") {
+      console.error("LangSearch API error:", payload.message || "unknown");
+      return res.status(502).json({ error: "Search service se jawab nahi mila." });
+    }
+    const results = (payload.data?.webPages?.value || []).map(item => ({
+      title: String(item.name || "Search result").slice(0, 250),
+      url: item.url,
+      snippet: String(item.text || item.snippet || "").slice(0, 1800),
+      date: item.datePublished || ""
+    })).filter(item => /^https?:\/\//i.test(item.url || ""));
+    res.json({ query, results });
+  } catch (error) {
+    console.error("LangSearch request failed:", error.message);
+    res.status(502).json({ error: "Internet search mein dikkat aayi. Dobara koshish karein." });
+  }
+});
+
 app.get("*", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
