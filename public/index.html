@@ -16,7 +16,7 @@
     <a class="brand" href="#home"><span class="brand-mark">🌾</span><span>Rinku Kotarya Farmer<small>किसान की दुनिया</small></span></a>
     <button class="menu-toggle" id="menuToggle" aria-label="मेन्यू खोलें">☰</button>
     <nav id="mainNav">
-      <a href="#home">होम</a><a href="#about">हमारे बारे में</a><a href="#farming">खेती</a><a href="#gallery">फोटो गैलरी</a><a href="#contact">संपर्क</a>
+      <a href="#home">होम</a><a href="#about">हमारे बारे में</a><a href="#farming">खेती</a><a href="#internet-search">इंटरनेट सर्च</a><a href="#gallery">फोटो गैलरी</a><a href="#contact">संपर्क</a>
     </nav>
   </header>
 
@@ -49,6 +49,18 @@
         <article class="feature-card"><div class="feature-icon">🚜</div><h3>कृषि यंत्र</h3><p>ट्रैक्टर और खेती में इस्तेमाल होने वाले उपकरणों की जानकारी।</p></article>
         <article class="feature-card"><div class="feature-icon">🌱</div><h3>खेती के अनुभव</h3><p>खेती के तरीके, मौसम और खेत से जुड़े अनुभव।</p></article>
       </div>
+    </section>
+
+
+    <section class="web-search-section section-wrap" id="internet-search">
+      <div class="section-heading"><p class="kicker">🌐 इंटरनेट से जुड़ी जानकारी</p><h2>किसान इंटरनेट सर्च</h2><p>खेती, फसल, बीज, खाद, रोग और सरकारी योजनाओं के बारे में वेब पर खोजें।</p></div>
+      <form id="webSearchForm" class="web-search-form">
+        <input id="webSearchQuery" type="search" maxlength="300" placeholder="जैसे: गेहूँ में पीला रतुआ रोग का इलाज" required>
+        <button class="btn btn-green" type="submit">🔎 खोजें</button>
+      </form>
+      <p id="webSearchStatus" role="status" aria-live="polite"></p>
+      <div id="webSearchResults" class="web-search-results"></div>
+      <p class="search-note">खोज परिणाम बाहरी वेबसाइटों से आते हैं। खेती में दवा या खाद का उपयोग करने से पहले कृषि विशेषज्ञ/कृषि विभाग से पुष्टि करें।</p>
     </section>
 
     <section class="gallery-section" id="gallery">
