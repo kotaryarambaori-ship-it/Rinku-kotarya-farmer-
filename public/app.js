@@ -88,3 +88,46 @@ document.getElementById("photoForm").addEventListener("submit", async event => {
 });
 
 loadGallery();
+
+const webSearchForm = document.getElementById("webSearchForm");
+if (webSearchForm) {
+  webSearchForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const query = document.getElementById("webSearchQuery").value.trim();
+    const status = document.getElementById("webSearchStatus");
+    const resultsBox = document.getElementById("webSearchResults");
+    status.textContent = "इंटरनेट पर खोज रहे हैं...";
+    resultsBox.replaceChildren();
+    try {
+      const response = await fetch("/api/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "खोज पूरी नहीं हुई।");
+      if (!data.results.length) {
+        status.textContent = "इस खोज के लिए परिणाम नहीं मिले। दूसरे शब्दों से खोजें।";
+        return;
+      }
+      status.textContent = data.results.length + " परिणाम मिले।";
+      data.results.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "web-search-result";
+        const link = document.createElement("a");
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = item.title;
+        const snippet = document.createElement("p");
+        snippet.textContent = item.snippet || "इस वेबसाइट पर जानकारी पढ़ें।";
+        const source = document.createElement("small");
+        try { source.textContent = new URL(item.url).hostname; } catch { source.textContent = "वेबसाइट स्रोत"; }
+        card.append(link, snippet, source);
+        resultsBox.append(card);
+      });
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  });
+}
